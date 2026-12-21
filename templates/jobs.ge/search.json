@@ -1,0 +1,62 @@
+{
+  "id": "4d130118-408d-4096-be4b-07706b725dba",
+  "name": "Jobs.ge ვაკანსიების ძებნა",
+  "description": "jobs.ge vacancy list, read from the list page; first page only (a category or a search text normally fits on one page, the unfiltered list does not). All variables are optional. q = search text; the site searches the whole advert, not only the title. category = category number: 1 administration/management, 3 finance/statistics, 2 sales, 4 PR/marketing, 18 general technical staff, 5 logistics/transport, 11 construction/repair, 16 cleaning, 17 security, 6 IT/programming, 13 media/publishing, 12 education, 7 law, 8 medicine/pharmacy, 14 beauty/fashion, 10 food, 9 other. location = region number: 1 Tbilisi, 14 Adjara, 8 Imereti, 3 Kakheti, 5 Kvemo Kartli, 6 Shida Kartli, 16 abroad, 17 remote. Filters applied to what the site returns: include = keep a job only if its title contains at least one of these phrases, comma-separated (e.g. \"qa, tester, ტესტ\"); exclude = drop a job if its title contains any of these phrases. Case is ignored.",
+  "domain": "jobs.ge",
+  "curlTemplate": "curl 'https://jobs.ge/?page=1&q={{q | urlEncode}}&cid={{category}}&lid={{location}}&jid=1' \\\n  -H 'accept: text/html' \\\n  -H 'accept-language: ka' \\\n  -H 'user-agent: Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36'",
+  "resourceType": "JSON",
+  "selectors": {
+    "jsTransform": "function decode(s) { return s.replace(/&nbsp;/g, ' ').replace(/&quot;/g, '\"').replace(/&#0?39;/g, \"'\").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); }\nfunction text(s) { return decode(String(s == null ? '' : s).replace(/<[^>]*>/g, ' ')).replace(/\\s+/g, ' ').trim(); }\nfunction norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\\s+/g, ' ').trim(); }\nfunction phrases(s) { return String(s == null ? '' : s).split(',').map(norm).filter(Boolean); }\nvar anyOf = phrases(vars.include), noneOf = phrases(vars.exclude);\nfunction keep(title) {\n  var t = norm(title), i, hit = anyOf.length === 0;\n  for (i = 0; i < anyOf.length && !hit; i++) hit = t.indexOf(anyOf[i]) >= 0;\n  if (!hit) return false;\n  for (i = 0; i < noneOf.length; i++) if (t.indexOf(noneOf[i]) >= 0) return false;\n  return true;\n}\nvar table = response.match(/<table[^>]*id=\"?job_list_table\"?[\\s\\S]*?<\\/table>/);\nif (!table) throw new Error('jobs.ge: no job list on the page');\nvar rows = table[0].split(/<tr[\\s>]/).slice(1), out = [];\nfor (var r = 0; r < rows.length; r++) {\n  var row = rows[r];\n  var id = row.match(/[?&]view=jobs&(?:amp;)?id=(\\d+)/);\n  if (!id) continue;\n  var cells = row.match(/<td\\b[^>]*>[\\s\\S]*?<\\/td>/g) || [];\n  if (cells.length < 6) continue;\n  var link = cells[1].match(/<a\\b[^>]*>([\\s\\S]*?)<\\/a>/);\n  var title = text(link ? link[1] : cells[1]);\n  if (!title || !keep(title)) continue;\n  var logo = cells[2].match(/<img[^>]*\\ssrc=\"([^\"]+)\"/);\n  var tags = [];\n  if (/badge-salary/.test(cells[1])) tags.push('ხელფასიანი');\n  if (/badge-new/.test(cells[1])) tags.push('ახალი');\n  if (/badge-exp/.test(cells[1])) tags.push('ვადა იწურება');\n  out.push({\n    id: id[1],\n    title: title,\n    company: text(cells[3]),\n    published: text(cells[4]),\n    deadline: text(cells[5]),\n    logoUrl: logo ? (logo[1].indexOf('http') === 0 ? logo[1] : 'https://jobs.ge' + logo[1]) : '',\n    tags: tags.join(' · ')\n  });\n}\nreturn out;",
+    "fields": {
+      "externalId": "{{item.id}}",
+      "title": "{{item.title}}",
+      "thumbnailUrl": "{{item?.logoUrl}}",
+      "meta": [
+        {
+          "template": "{{item.company}}"
+        },
+        {
+          "template": "გამოქვეყნდა: {{item.published}} · ბოლო ვადა: {{item.deadline}}"
+        },
+        {
+          "template": "{{item?.tags}}"
+        }
+      ]
+    }
+  },
+  "variables": [
+    {
+      "key": "q",
+      "type": "value",
+      "value": "",
+      "optional": true
+    },
+    {
+      "key": "category",
+      "type": "value",
+      "value": "",
+      "optional": true
+    },
+    {
+      "key": "location",
+      "type": "value",
+      "value": "",
+      "optional": true
+    },
+    {
+      "key": "include",
+      "type": "value",
+      "value": "",
+      "optional": true
+    },
+    {
+      "key": "exclude",
+      "type": "value",
+      "value": "",
+      "optional": true
+    }
+  ],
+  "listUrlTemplate": "https://jobs.ge/?page=1&q={{q | urlEncode}}&cid={{category}}&lid={{location}}&jid=1",
+  "itemUrlTemplate": "https://jobs.ge/ge/?view=jobs&id={{item.id}}",
+  "updatedAt": 1797900000000
+}

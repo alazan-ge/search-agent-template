@@ -42,6 +42,14 @@
       "updatedAt": 1779698184087
     },
     {
+      "id": "4d130118-408d-4096-be4b-07706b725dba",
+      "name": "Jobs.ge ვაკანსიების ძებნა",
+      "description": "jobs.ge vacancy list, read from the list page; first page only (a category or a search text normally fits on one page, the unfiltered list does not). All variables are optional. q = search text; the site searches the whole advert, not only the title. category = category number: 1 administration/management, 3 finance/statistics, 2 sales, 4 PR/marketing, 18 general technical staff, 5 logistics/transport, 11 construction/repair, 16 cleaning, 17 security, 6 IT/programming, 13 media/publishing, 12 education, 7 law, 8 medicine/pharmacy, 14 beauty/fashion, 10 food, 9 other. location = region number: 1 Tbilisi, 14 Adjara, 8 Imereti, 3 Kakheti, 5 Kvemo Kartli, 6 Shida Kartli, 16 abroad, 17 remote. Filters applied to what the site returns: include = keep a job only if its title contains at least one of these phrases, comma-separated (e.g. \"qa, tester, ტესტ\"); exclude = drop a job if its title contains any of these phrases. Case is ignored.",
+      "domain": "jobs.ge",
+      "file": "templates/jobs.ge/search.json",
+      "updatedAt": 1797900000000
+    },
+    {
       "id": "f1d26b83-9c4e-4a57-a2f6-7e8b1d5c6b44",
       "name": "Megatechnica ძებნა",
       "description": "megatechnica.ge search page (/ka/all?title=<text>), plain HTML read with a script: name, price, old price, picture, category. The shop has no separate brand field, so brand is looked for in the product name. Variables: q = search text (required). Optional filters, applied to what the shop returns: brand = brand name; include = phrases the product name must contain, comma-separated; exclude = phrases it must not contain, comma-separated (e.g. \"case, glass\"); minPrice / maxPrice = price range in GEL. Case, spaces and dashes are ignored when comparing.",
