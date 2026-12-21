@@ -1,0 +1,63 @@
+{
+  "id": "telegram.channel-search",
+  "name": "Telegram — Channel search",
+  "description": "Search messages in a channel by keyword. Needs Telegram connected in the app (Settings); the api_id, api_hash and the session stay on the phone and are not part of the template. Variables: channel = the channel username, without @; query = the text to search for.",
+  "domain": "t.me",
+  "curlTemplate": "__plugin__",
+  "resourceType": "JSON",
+  "selectors": {
+    "fields": {
+      "externalId": "{{item.channelUsername}}/{{item.messageId}}",
+      "title": "{{item.firstLine}}",
+      "itemUrl": "{{item.itemUrl}}",
+      "thumbnailUrl": "{{item?.photoUrl}}",
+      "images": "{{item.images[*]}}",
+      "description": "{{item.text}}",
+      "meta": [
+        {
+          "template": "{{item.authorMessageLabel}}",
+          "action": "telegram",
+          "valueTemplate": "{{item.authorUsername}}"
+        },
+        {
+          "template": "👁 {{item.views}} · ↗ {{item.forwards}} · 💬 {{item.replyCount}}"
+        },
+        {
+          "template": "{{item.reactions}}"
+        },
+        {
+          "template": "{{item.hashtagsCsv}}"
+        },
+        {
+          "template": "@{{item.channelUsername}} · {{item.dateISO}}"
+        },
+        {
+          "template": "{{item.mediaType}}"
+        }
+      ],
+      "patchScripts": []
+    }
+  },
+  "variables": [
+    {
+      "key": "channel",
+      "type": "value",
+      "value": ""
+    },
+    {
+      "key": "query",
+      "type": "value",
+      "value": ""
+    }
+  ],
+  "listUrlTemplate": "https://t.me/{{channel}}",
+  "providerId": "telegram",
+  "providerConfig": {
+    "kind": "channel-search",
+    "channel": "{{channel}}",
+    "query": "{{query}}",
+    "limit": 30
+  },
+  "isPluginOwned": true,
+  "updatedAt": 1797897600000
+}

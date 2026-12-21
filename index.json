@@ -90,6 +90,22 @@
       "updatedAt": 1779698184087
     },
     {
+      "id": "telegram.channel-history",
+      "name": "Telegram — Channel history",
+      "description": "Pull the latest messages from a channel (no keyword filter). Needs Telegram connected in the app (Settings); the api_id, api_hash and the session stay on the phone and are not part of the template. Variables: channel = the channel username, without @.",
+      "domain": "t.me",
+      "file": "templates/t.me/channel-history.json",
+      "updatedAt": 1797897600000
+    },
+    {
+      "id": "telegram.channel-search",
+      "name": "Telegram — Channel search",
+      "description": "Search messages in a channel by keyword. Needs Telegram connected in the app (Settings); the api_id, api_hash and the session stay on the phone and are not part of the template. Variables: channel = the channel username, without @; query = the text to search for.",
+      "domain": "t.me",
+      "file": "templates/t.me/channel-search.json",
+      "updatedAt": 1797897600000
+    },
+    {
       "id": "9b1ec414-cebb-4d9c-b09a-b78e65ea0651",
       "name": "Tkt.ge კატეგორიით ძებნა",
       "description": "",

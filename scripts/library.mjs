@@ -24,6 +24,8 @@ function walk(dir) {
 // is a placeholder, e.g. `authorization: Bearer {{global.myToken}}`.
 const SECRET_HEADERS =
   /^(authorization|proxy-authorization|cookie|set-cookie|x-api-key|x-auth-token|x-access-token|x-csrf-token|x-xsrf-token|api-key|apikey|token|baggage|sentry-trace)$/i;
+// Providers the app knows; `html` and `json` are the plain request ones.
+const PROVIDERS = ['html', 'json', 'telegram'];
 const PLACEHOLDER_ONLY = /^(bearer\s+|basic\s+)?\{\{[^{}]+\}\}$/i;
 
 /** Every reason a template must not be published. */
@@ -34,7 +36,16 @@ export function findProblems(template) {
   for (const key of ['id', 'name', 'curlTemplate', 'resourceType', 'updatedAt']) {
     if (template[key] === undefined || template[key] === '') problems.push(`missing "${key}"`);
   }
-  if (template.isPluginOwned) problems.push('plugin-owned templates ship with the app');
+  // Templates for a service the app signs in to (Telegram). They name the
+  // provider and its settings; the login itself is entered in the app and
+  // must never be in the file.
+  if (template.providerId && !PROVIDERS.includes(template.providerId)) {
+    problems.push(`unknown provider "${template.providerId}"`);
+  }
+  if (template.isPluginOwned && !template.providerId) problems.push('provider template without "providerId"');
+  if (/api_?hash|api_?id|session/i.test(JSON.stringify(template.providerConfig ?? {}))) {
+    problems.push('providerConfig carries a login field');
+  }
 
   const curls = [template.curlTemplate, template.preRequest?.curl];
   for (const fetch of template.selectors?.detailFetches ?? []) curls.push(fetch.curlTemplate);
