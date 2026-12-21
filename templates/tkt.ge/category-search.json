@@ -1,0 +1,66 @@
+{
+  "id": "9b1ec414-cebb-4d9c-b09a-b78e65ea0651",
+  "name": "Tkt.ge კატეგორიით ძებნა",
+  "domain": "tkt.ge",
+  "curlTemplate": "curl 'https://gateway.tkt.ge/Shows/List?categoryId={{categoryId}}' \\\n  -H 'accept: application/json, text/plain, */*' \\\n  -H 'accept-language: ka-GE;ka' \\\n  -H 'cache-control: no-cache' \\\n  -H 'origin: https://tkt.ge' \\\n  -H 'pragma: no-cache' \\\n  -H 'priority: u=1, i' \\\n  -H 'referer: https://tkt.ge/' \\",
+  "resourceType": "JSON",
+  "selectors": {
+    "fields": {
+      "externalId": "{{item.showId}}",
+      "title": "{{item.name}}",
+      "meta": [
+        {
+          "template": "ფასი: {{item?.minPrice?}}-{{item?.maxPrice?}} ₾  {{soldout[item.isSoldOut]}}"
+        },
+        {
+          "template": "თარიღი: {{item.fromDate | date}}-{{item.toDate | date}}"
+        }
+      ],
+      "currency": "₾",
+      "thumbnailUrl": "https://image.tkt.ge/unsafe/rs:fit:320:/format:jpeg/plain/https://static.tkt.ge/img/{{item.desktopImage}}",
+      "description": "{{item.description}}",
+      "price": "{{item.minPrice}}"
+    },
+    "itemArrayPath": "shows"
+  },
+  "variables": [
+    {
+      "key": "categoryId",
+      "type": "value",
+      "value": "18",
+      "options": {
+        "1": "კინო",
+        "2": "მუსიკა/კონცერტი",
+        "5": "სპორტი",
+        "16": "თეატრი",
+        "18": "ოპერა",
+        "71": "სთენდაფი",
+        "75": "ფესტივალები"
+      }
+    },
+    {
+      "key": "categoryUri",
+      "type": "map",
+      "map": {
+        "1": "movies",
+        "2": "concerts",
+        "5": "sport",
+        "16": "theatre",
+        "18": "opera",
+        "71": "standup",
+        "75": "festival"
+      }
+    },
+    {
+      "key": "soldout",
+      "type": "map",
+      "map": {
+        "true": "ამოყიდულია",
+        "false": ""
+      }
+    }
+  ],
+  "listUrlTemplate": "https://tkt.ge/opera",
+  "itemUrlTemplate": "https://tkt.ge/show/{{item.showId}}/",
+  "updatedAt": 1779698184087
+}

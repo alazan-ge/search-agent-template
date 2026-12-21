@@ -1,0 +1,57 @@
+{
+  "id": "80c6594f-9973-46b1-940a-5e6ce90ae61f",
+  "name": "MyHome.ge ძებნა",
+  "description": "Query Params-ს იყენებს",
+  "domain": "myhome.ge",
+  "curlTemplate": "curl 'https://www.myhome.ge/udzravi-qoneba/?{{queryParams}}' \\\n  -H 'accept: text/html,application/xhtml+xml' \\\n  -H 'accept-language: ka-GE,ka;q=0.9,en-US;q=0.8,en;q=0.7' \\\n  -H 'user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36'",
+  "resourceType": "JSON",
+  "selectors": {
+    "fields": {
+      "externalId": "{{item.id}}",
+      "title": "{{item.dynamic_title}}",
+      "meta": [
+        {
+          "template": "ფასი: ${{item.price.2.price_total}} (${{item.price.2.price_square}} მ²)"
+        },
+        {
+          "template": "{{item.address}}",
+          "action": "location"
+        },
+        {
+          "template": "{{item.area}} მ²"
+        },
+        {
+          "template": "{{item.phoneNumber}}",
+          "action": "whatsapp"
+        },
+        {
+          "template": "{{item.lat?}}/{{item.lng?}}",
+          "action": "coords"
+        }
+      ],
+      "price": "{{item.price.2.price_total}}",
+      "currency": "$",
+      "thumbnailUrl": "{{item.images[0].thumb}}",
+      "description": "{{item.comment}}",
+      "images": "{{item.images[*].large}}",
+      "patchScripts": [],
+      "detailFetches": []
+    },
+    "jsTransform": "// myhome.ge — the listings API now needs a login, so read the items the\n// site embeds in its own page HTML (__NEXT_DATA__) instead.\nconst m = response.match(/<script id=\"__NEXT_DATA__\"[^>]*>([\\s\\S]*?)<\\/script>/);\nif (!m) throw new Error('No __NEXT_DATA__ in page (blocked by bot check?) — got: ' + response.slice(0, 80));\nconst queries = JSON.parse(m[1]).props.pageProps.dehydratedState.queries;\n// Skip the developer-projects carousel query; the search itself carries `page`.\nconst q = queries.find(function (q) {\n  const k = q.queryKey || [];\n  return k[0] === 'statements' && k[1] === 'list' && k[2] && k[2].query && k[2].query.page !== undefined;\n});\nif (!q) throw new Error('myhome: search query not found in page data');\nconst data = q.state && q.state.data && q.state.data.data;\nreturn (data && data.data) || [];\n"
+  },
+  "variables": [
+    {
+      "key": "queryParams",
+      "type": "value",
+      "value": ""
+    },
+    {
+      "key": "path",
+      "type": "value",
+      "value": ""
+    }
+  ],
+  "listUrlTemplate": "https://www.myhome.ge/udzravi-qoneba/{{*path}}/?{{queryParams}}",
+  "itemUrlTemplate": "https://www.myhome.ge/pr/{{item.id}}",
+  "updatedAt": 1795786547155
+}

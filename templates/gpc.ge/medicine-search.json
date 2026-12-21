@@ -1,0 +1,42 @@
+{
+  "id": "d764b598-fd23-401e-95d9-28f8e4215801",
+  "name": "GPC.ge — medicine search",
+  "description": "gpc.ge medicine search results. The page is a Next.js App Router app that streams its product list as Flight payloads via `self.__next_f.push([1, \"...\"])` calls — scattered across many `<script>` tags, not necessarily the last one. The JS transform scans all of them, finds the chunk containing `search_result`, and merges in the matching `quissly_result.url` as `detailUrl` (falls back to a `?product=<id>` search-page link). Verified against .poc/gpc.html.",
+  "domain": "gpc.ge",
+  "curlTemplate": "curl 'https://gpc.ge/ka/search?keyword={{q}}' -H 'Accept: text/html,application/xhtml+xml' -H 'User-Agent: Mozilla/5.0'",
+  "resourceType": "JSON",
+  "selectors": {
+    "jsTransform": "const re = /self\\.__next_f\\.push\\(\\[1,\\s*\"((?:[^\"\\\\]|\\\\.)*)\"\\]\\)/g;\nconst chunks = [];\nlet m;\nwhile ((m = re.exec(response)) !== null) {\n  try { chunks.push(JSON.parse('\"' + m[1] + '\"')); } catch (e) {}\n}\nif (chunks.length === 0) {\n  throw new Error('no self.__next_f.push([1, ...]) chunks found in response (length=' + response.length + ')');\n}\nfunction tryParseFlight(text) {\n  const colon = text.indexOf(':');\n  if (colon < 0) return null;\n  try { return JSON.parse(text.slice(colon + 1)); } catch (e) { return null; }\n}\nfunction findKey(node, key) {\n  if (!node || typeof node !== 'object') return null;\n  if (Array.isArray(node)) {\n    for (const v of node) {\n      const r = findKey(v, key);\n      if (r != null) return r;\n    }\n    return null;\n  }\n  for (const k of Object.keys(node)) {\n    if (k === key) return node[k];\n    const r = findKey(node[k], key);\n    if (r != null) return r;\n  }\n  return null;\n}\nlet items = null;\nlet quissly = null;\nfor (const c of chunks) {\n  if (c.indexOf('search_result') < 0 && c.indexOf('quissly_result') < 0) continue;\n  const tree = tryParseFlight(c);\n  if (tree == null) continue;\n  if (items == null) items = findKey(tree, 'search_result');\n  if (quissly == null) quissly = findKey(tree, 'quissly_result');\n  if (items != null && quissly != null) break;\n}\nif (items == null) {\n  throw new Error('no chunk contained `search_result` (scanned ' + chunks.length + ' flight chunks)');\n}\nquissly = quissly || [];\nfor (const it of items) {\n  const match = quissly.find(function(q) { return q && q.id === it.id; });\n  it.detailUrl = (match && match.url) || ('https://gpc.ge/ka/search?product=' + it.id);\n}\nreturn items;",
+    "fields": {
+      "externalId": "{{item.id}}",
+      "title": "{{item.full_name}}",
+      "price": "{{item.price}}",
+      "currency": "GEL",
+      "thumbnailUrl": "{{item.image_url}}",
+      "meta": [
+        {
+          "template": "მწარმოებელი: {{item.medicament_characteristic.manufacturer}}"
+        },
+        {
+          "template": "ქვეყანა: {{item.medicament_characteristic.manufacturer_country_name}}"
+        },
+        {
+          "template": "ფორმა: {{item.medicament_characteristic.shape}} · {{item.medicament_characteristic.dose}}"
+        },
+        {
+          "template": "ფასდაკლება: {{item.discount_percent}}%"
+        }
+      ]
+    }
+  },
+  "variables": [
+    {
+      "key": "q",
+      "type": "value",
+      "value": ""
+    }
+  ],
+  "listUrlTemplate": "https://gpc.ge/ka/search?keyword={{q}}",
+  "itemUrlTemplate": "{{item.detailUrl}}",
+  "updatedAt": 1779698184087
+}

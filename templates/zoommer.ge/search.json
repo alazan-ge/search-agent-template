@@ -1,0 +1,69 @@
+{
+  "id": "5b0c6a2e-7d3f-4c1e-9a41-3f2d6b8e0a11",
+  "name": "Zoommer ძებნა",
+  "description": "zoommer.ge product search through the site's own JSON endpoint (/api/proxy/v1/Products/search), up to 100 products per run. Variables: q = search text (required). Optional filters, applied to what the shop returns: brand = brand name; include = phrases the product name must contain, comma-separated; exclude = phrases it must not contain, comma-separated (e.g. \"case, glass\"); minPrice / maxPrice = price range in GEL. Case, spaces and dashes are ignored when comparing.",
+  "domain": "zoommer.ge",
+  "curlTemplate": "curl 'https://zoommer.ge/api/proxy/v1/Products/search?Text={{q | urlEncode}}&Page=1&Limit=100' \\\n  -H 'accept: application/json' \\\n  -H 'accept-language: ka' \\\n  -H 'user-agent: Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36'",
+  "resourceType": "JSON",
+  "selectors": {
+    "jsTransform": "function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[\\s\\-_.\\/]+/g, ''); }\nfunction phrases(s) { return String(s == null ? '' : s).split(',').map(norm).filter(Boolean); }\nfunction num(s) { var n = parseFloat(String(s == null ? '' : s).replace(/[^\\d.]/g, '')); return isNaN(n) ? null : n; }\nvar wantBrand = norm(vars.brand), mustHave = phrases(vars.include), mustNot = phrases(vars.exclude);\nvar minPrice = num(vars.minPrice), maxPrice = num(vars.maxPrice);\nfunction keep(p) {\n  var name = norm(p.name), i;\n  if (wantBrand) {\n    var brand = norm(p.brandName);\n    if ((brand || name).indexOf(wantBrand) < 0) return false;\n  }\n  for (i = 0; i < mustHave.length; i++) if (name.indexOf(mustHave[i]) < 0) return false;\n  for (i = 0; i < mustNot.length; i++) if (name.indexOf(mustNot[i]) >= 0) return false;\n  var price = num(p.price);\n  if (minPrice != null && (price == null || price < minPrice)) return false;\n  if (maxPrice != null && price != null && price > maxPrice) return false;\n  return true;\n}\nfunction oldPrice(prev, price) {\n  var p = num(prev), c = num(price);\n  return p && (!c || p > c) ? 'ძველი ფასი: ' + p + ' ₾' : '';\n}\nif (/^\\s*</.test(response)) {\n  throw new Error('the shop answered with a web page instead of data (likely its bot check)');\n}\nvar data = JSON.parse(response);\nvar list = data.products || (data.data && data.data.products) || data.items || [];\nreturn list.filter(keep).map(function (p) {\n  p.oldPriceText = oldPrice(p.previousPrice, p.price);\n  return p;\n});",
+    "fields": {
+      "externalId": "{{item.id}}",
+      "title": "{{item.name}}",
+      "price": "{{item.price}}",
+      "currency": "GEL",
+      "thumbnailUrl": "{{item.imageUrl}}",
+      "meta": [
+        {
+          "template": "{{item.oldPriceText}}"
+        },
+        {
+          "template": "{{item?.brandName}}"
+        },
+        {
+          "template": "{{item?.parentCategoryName}}"
+        }
+      ]
+    }
+  },
+  "variables": [
+    {
+      "key": "q",
+      "type": "value",
+      "value": ""
+    },
+    {
+      "key": "brand",
+      "type": "value",
+      "value": "",
+      "optional": true
+    },
+    {
+      "key": "include",
+      "type": "value",
+      "value": "",
+      "optional": true
+    },
+    {
+      "key": "exclude",
+      "type": "value",
+      "value": "",
+      "optional": true
+    },
+    {
+      "key": "minPrice",
+      "type": "value",
+      "value": "",
+      "optional": true
+    },
+    {
+      "key": "maxPrice",
+      "type": "value",
+      "value": "",
+      "optional": true
+    }
+  ],
+  "listUrlTemplate": "https://zoommer.ge/search/{{q | urlEncode}}",
+  "itemUrlTemplate": "https://zoommer.ge/{{item.route}}",
+  "updatedAt": 1797249600000
+}

@@ -1,0 +1,57 @@
+{
+  "id": "f3601e0c-ca56-4d47-9701-7577becae37e",
+  "name": "MyAuto.ge — search",
+  "description": "myauto.ge classifieds search via the api2.myauto.ge JSON endpoint. The list URL on myauto.ge uses different param names than the API (mansNModels→Mans, yearFrom→ProdYearFrom, locations→Locs, etc.); this template captures each list-side name and forwards it under the API name. mansByIds/modelsByIds carry commas + spaces (e.g. \"FIT,355.RAV 4,1128.\") so they're piped through `| urlEncode` before substitution. Verified field paths against .poc/myauto-response.json.",
+  "domain": "myauto.ge",
+  "curlTemplate": "curl 'https://api2.myauto.ge/ka/products?{{queryParams}}' \\                                                                                                         \n    -H 'origin: https://myauto.ge'",
+  "resourceType": "JSON",
+  "selectors": {
+    "itemArrayPath": "data.items",
+    "fields": {
+      "externalId": "{{item.car_id}}",
+      "title": "{{item.man_name}} {{item.model_name}} {{item.prod_year}}",
+      "price": "{{item.price_value}}",
+      "currency": "{{currencyMap[item.currency_id]}}",
+      "thumbnailUrl": "https://static.my.ge/myauto/photos/{{item.photo}}/thumbs/{{item.car_id}}_1.jpg",
+      "meta": [
+        {
+          "template": "მწარმოებელი: {{item.man_name}} {{item.model_name}}"
+        },
+        {
+          "template": "წელი: {{item.prod_year}}"
+        },
+        {
+          "template": "გარბენი: {{item.car_run_km}} კმ"
+        },
+        {
+          "template": "ფოტოები: {{item.pic_number}}"
+        }
+      ]
+    }
+  },
+  "variables": [
+    {
+      "key": "slug",
+      "type": "value",
+      "value": "iyideba-manqanebi",
+      "optional": true
+    },
+    {
+      "key": "currencyMap",
+      "type": "map",
+      "map": {
+        "1": "USD",
+        "2": "GEL",
+        "3": "EUR"
+      }
+    },
+    {
+      "key": "queryParams",
+      "type": "value",
+      "value": ""
+    }
+  ],
+  "listUrlTemplate": "https://myauto.ge/ka/s/{{slug}}?{{queryParams}}",
+  "itemUrlTemplate": "https://myauto.ge/ka/pr/{{item.car_id}}",
+  "updatedAt": 1779698184087
+}

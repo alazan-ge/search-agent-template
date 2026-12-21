@@ -1,0 +1,44 @@
+{
+  "id": "80ac03f1-dce2-49db-9035-9c806455a3ea",
+  "name": "Mymarket ძებნა",
+  "description": "უნივერსალური",
+  "domain": "mymarket.ge",
+  "curlTemplate": "curl 'https://api.mymarket.ge/api/ka/products' \\\n  -H 'accept: application/json' \\\n  -H 'accept-language: ka-GE,ka;q=0.9,en-US;q=0.8,en;q=0.7,de-DE;q=0.6,de;q=0.5' \\\n  -H 'cache-control: no-cache' \\\n  -H 'content-type: application/json' \\\n  -H 'origin: https://www.mymarket.ge' \\\n  -H 'pragma: no-cache' \\\n  -H 'priority: u=1, i' \\\n  -H 'referer: https://www.mymarket.ge/' \\\n  -H 'sec-ch-ua: \"Chromium\";v=\"146\", \"Not-A.Brand\";v=\"24\", \"Google Chrome\";v=\"146\"' \\\n  -H 'sec-ch-ua-mobile: ?0' \\\n  -H 'sec-ch-ua-platform: \"macOS\"' \\\n  -H 'sec-fetch-dest: empty' \\\n  -H 'sec-fetch-mode: cors' \\\n  -H 'sec-fetch-site: same-site' \\\n  --data-raw '{{queryParams | json}}'",
+  "resourceType": "JSON",
+  "selectors": {
+    "fields": {
+      "externalId": "{{item.product_id}}",
+      "title": "{{item.title}}",
+      "meta": [],
+      "price": "{{item.price}}",
+      "currency": "{{currencyMap[item.currency_id]}}",
+      "thumbnailUrl": "{{item.photos[0].thumbs}}",
+      "description": "{{item.descr}}",
+      "images": "{{item.photos[*].large}}"
+    },
+    "itemArrayPath": "data.Prs"
+  },
+  "variables": [
+    {
+      "key": "queryParams",
+      "type": "value",
+      "value": ""
+    },
+    {
+      "key": "currencyMap",
+      "type": "map",
+      "map": {
+        "1": "$",
+        "3": "₾"
+      }
+    },
+    {
+      "key": "path",
+      "type": "value",
+      "value": ""
+    }
+  ],
+  "listUrlTemplate": "https://www.mymarket.ge/products/{{*path}}/?{{queryParams}}",
+  "itemUrlTemplate": "https://www.mymarket.ge/pr/{{item.product_id}}/",
+  "updatedAt": 1795786547155
+}

@@ -1,0 +1,36 @@
+{
+  "id": "9aac9f2c-be31-43c5-9879-dcb37c165677",
+  "name": "Tkt.ge ტექსტით ძებნა",
+  "domain": "tkt.ge",
+  "curlTemplate": "curl 'https://gateway.tkt.ge/search?query={{searchQuery}}' \\\n  -H 'accept: */*' \\\n  -H 'accept-language: ka-GE;ka' \\\n  -H 'cache-control: no-cache' \\\n  -H 'origin: https://tkt.ge' \\\n  -H 'referer: https://tkt.ge/' \\",
+  "resourceType": "JSON",
+  "selectors": {
+    "fields": {
+      "externalId": "{{item.eventId}}",
+      "title": "{{item.eventTitle}}",
+      "meta": [
+        {
+          "template": "ფასი: {{item.minPrice}}₾-დან"
+        },
+        {
+          "template": "თარიღი: {{item.eventDate}}"
+        }
+      ],
+      "currency": "₾",
+      "thumbnailUrl": "https://image.tkt.ge/unsafe/rs:fit:320:/format:jpeg/plain/https://static.tkt.ge/img/{{item.horizontalFileName}}",
+      "description": "{{item.description}}",
+      "price": "{{item.minPrice}}"
+    },
+    "itemArrayPath": ""
+  },
+  "variables": [
+    {
+      "key": "searchQuery",
+      "type": "value",
+      "value": ""
+    }
+  ],
+  "listUrlTemplate": "https://tkt.ge/search?keywords={{searchQuery}}",
+  "itemUrlTemplate": "https://tkt.ge/show/{{item.eventId}}/",
+  "updatedAt": 1779698184087
+}

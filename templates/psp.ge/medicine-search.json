@@ -1,0 +1,45 @@
+{
+  "id": "b6a088bb-5d3f-4f3d-a049-0557398ac783",
+  "name": "PSP.ge — medicine search",
+  "description": "psp.ge catalog search via the public GraphQL endpoint at app.psp.ge. Reformatted as POST + JSON body (your example URL was GET with URL-encoded query+variables — POST avoids double-encoding when the captured search term contains non-ASCII characters). Fields map to the Magento ProductInterface schema documented in your GraphQL query.",
+  "domain": "psp.ge",
+  "curlTemplate": "curl 'https://app.psp.ge/graphql' -X POST -H 'Content-Type: application/json' -H 'Accept: application/json' -H 'User-Agent: Mozilla/5.0' --data-raw '{\"query\":\"query products($search:String,$filter:ProductAttributeFilterInput,$sort:ProductAttributeSortInput,$pageSize:Int,$currentPage:Int){products(search:$search,filter:$filter,sort:$sort,pageSize:$pageSize,currentPage:$currentPage){items{id sku name stock_status online url_key discount_percent url_rewrites{url} price_range{maximum_price{final_price{value} regular_price{value}}} thumbnail{url}} page_info{current_page page_size total_pages} total_count}}\",\"variables\":{\"search\":\"{{q}}\",\"currentPage\":{{page}},\"pageSize\":12,\"sort\":{},\"filter\":{}}}'",
+  "resourceType": "JSON",
+  "selectors": {
+    "itemArrayPath": "data.products.items",
+    "fields": {
+      "externalId": "{{item.id}}",
+      "title": "{{item.name}}",
+      "price": "{{item.price_range.maximum_price.final_price.value}}",
+      "currency": "GEL",
+      "thumbnailUrl": "{{item.thumbnail.url}}",
+      "meta": [
+        {
+          "template": "კოდი: {{item.sku}}"
+        },
+        {
+          "template": "მარაგი: {{item.stock_status}}"
+        },
+        {
+          "template": "ფასდაკლება: {{item.discount_percent}}%"
+        }
+      ]
+    }
+  },
+  "variables": [
+    {
+      "key": "q",
+      "type": "value",
+      "value": ""
+    },
+    {
+      "key": "page",
+      "type": "value",
+      "value": "1",
+      "optional": true
+    }
+  ],
+  "listUrlTemplate": "https://psp.ge/catalogsearch/result?q={{q}}&page={{page}}",
+  "itemUrlTemplate": "https://psp.ge/{{item.url_rewrites[0].url}}",
+  "updatedAt": 1779698184087
+}

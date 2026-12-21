@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "templates": [
+    {
+      "id": "7f7ca95c-0742-4bee-ab90-75925c87d09c",
+      "name": "Aversi.ge — medicine search",
+      "description": "aversi.ge medicine catalog. Single-page HTML scrape — list URL with `kw_ka=<query>`, no pagination wired up (fits on one page for typical searches). Fields verified against .poc/aversi.html.",
+      "domain": "aversi.ge",
+      "file": "templates/aversi.ge/medicine-search.json",
+      "updatedAt": 1779698184087
+    },
+    {
+      "id": "d1168e9a-164a-4aef-8b1b-b495bef6b83c",
+      "name": "Biletebi.ge ტექსტით ძებნა",
+      "description": "ტექსტით ძებნა",
+      "domain": "biletebi.ge",
+      "file": "templates/biletebi.ge/text-search.json",
+      "updatedAt": 1779698184087
+    },
+    {
+      "id": "c47a9d15-6e2b-4f83-8d1a-9b5c3e7f4a33",
+      "name": "Elit Electronics ძებნა",
+      "description": "ee.ge search page (/search/<text>); results are read from the page's __NEXT_DATA__ block, first page only (24 products). The site's search is loose: for a product it does not carry it returns similar ones, so set include to keep only real matches. Variables: q = search text (required). Optional filters, applied to what the shop returns: brand = brand name; include = phrases the product name must contain, comma-separated; exclude = phrases it must not contain, comma-separated (e.g. \"case, glass\"); minPrice / maxPrice = price range in GEL. Case, spaces and dashes are ignored when comparing.",
+      "domain": "ee.ge",
+      "file": "templates/ee.ge/search.json",
+      "updatedAt": 1797249600000
+    },
+    {
+      "id": "d764b598-fd23-401e-95d9-28f8e4215801",
+      "name": "GPC.ge — medicine search",
+      "description": "gpc.ge medicine search results. The page is a Next.js App Router app that streams its product list as Flight payloads via `self.__next_f.push([1, \"...\"])` calls — scattered across many `<script>` tags, not necessarily the last one. The JS transform scans all of them, finds the chunk containing `search_result`, and merges in the matching `quissly_result.url` as `detailUrl` (falls back to a `?product=<id>` search-page link). Verified against .poc/gpc.html.",
+      "domain": "gpc.ge",
+      "file": "templates/gpc.ge/medicine-search.json",
+      "updatedAt": 1779698184087
+    },
+    {
+      "id": "c6b481b6-63b7-4a5e-ab34-13d7cc7e0c04",
+      "name": "SS.ge ბინის ძებნა",
+      "description": "უნივერსალური",
+      "domain": "home.ss.ge",
+      "file": "templates/ss.ge/flat-search.json",
+      "updatedAt": 1779698184087
+    },
+    {
+      "id": "f1d26b83-9c4e-4a57-a2f6-7e8b1d5c6b44",
+      "name": "Megatechnica ძებნა",
+      "description": "megatechnica.ge search page (/ka/all?title=<text>), plain HTML read with a script: name, price, old price, picture, category. The shop has no separate brand field, so brand is looked for in the product name. Variables: q = search text (required). Optional filters, applied to what the shop returns: brand = brand name; include = phrases the product name must contain, comma-separated; exclude = phrases it must not contain, comma-separated (e.g. \"case, glass\"); minPrice / maxPrice = price range in GEL. Case, spaces and dashes are ignored when comparing.",
+      "domain": "megatechnica.ge",
+      "file": "templates/megatechnica.ge/search.json",
+      "updatedAt": 1797249600000
+    },
+    {
+      "id": "f3601e0c-ca56-4d47-9701-7577becae37e",
+      "name": "MyAuto.ge — search",
+      "description": "myauto.ge classifieds search via the api2.myauto.ge JSON endpoint. The list URL on myauto.ge uses different param names than the API (mansNModels→Mans, yearFrom→ProdYearFrom, locations→Locs, etc.); this template captures each list-side name and forwards it under the API name. mansByIds/modelsByIds carry commas + spaces (e.g. \"FIT,355.RAV 4,1128.\") so they're piped through `| urlEncode` before substitution. Verified field paths against .poc/myauto-response.json.",
+      "domain": "myauto.ge",
+      "file": "templates/myauto.ge/search.json",
+      "updatedAt": 1779698184087
+    },
+    {
+      "id": "80c6594f-9973-46b1-940a-5e6ce90ae61f",
+      "name": "MyHome.ge ძებნა",
+      "description": "Query Params-ს იყენებს",
+      "domain": "myhome.ge",
+      "file": "templates/myhome.ge/search.json",
+      "updatedAt": 1795786547155
+    },
+    {
+      "id": "80ac03f1-dce2-49db-9035-9c806455a3ea",
+      "name": "Mymarket ძებნა",
+      "description": "უნივერსალური",
+      "domain": "mymarket.ge",
+      "file": "templates/mymarket.ge/search.json",
+      "updatedAt": 1795786547155
+    },
+    {
+      "id": "e616dc44-023a-46d8-b27b-12858b0a83d5",
+      "name": "Pharmadepot.ge — medicine search",
+      "description": "pharmadepot.ge product search via the gepha cloud API (same backend that powers gpc.ge, just a different tenant). POST /ka/web/medicaments/search with `{\"input_text\":\"<query>\"}`. The bearer token in the Authorization header is a guest device JWT (`user_type=GUEST`, no expiry claim) — should be valid indefinitely; if requests start returning 401, paste a fresh curl from the site to refresh it. JS transform walks the response for `search_result`, attaches a `detailUrl` from the matching `quissly_result` entry when present, and falls back to a `?product=<id>` search-page deep-link.",
+      "domain": "pharmadepot.ge",
+      "file": "templates/pharmadepot.ge/medicine-search.json",
+      "updatedAt": 1779698184087
+    },
+    {
+      "id": "b6a088bb-5d3f-4f3d-a049-0557398ac783",
+      "name": "PSP.ge — medicine search",
+      "description": "psp.ge catalog search via the public GraphQL endpoint at app.psp.ge. Reformatted as POST + JSON body (your example URL was GET with URL-encoded query+variables — POST avoids double-encoding when the captured search term contains non-ASCII characters). Fields map to the Magento ProductInterface schema documented in your GraphQL query.",
+      "domain": "psp.ge",
+      "file": "templates/psp.ge/medicine-search.json",
+      "updatedAt": 1779698184087
+    },
+    {
+      "id": "9b1ec414-cebb-4d9c-b09a-b78e65ea0651",
+      "name": "Tkt.ge კატეგორიით ძებნა",
+      "description": "",
+      "domain": "tkt.ge",
+      "file": "templates/tkt.ge/category-search.json",
+      "updatedAt": 1779698184087
+    },
+    {
+      "id": "9aac9f2c-be31-43c5-9879-dcb37c165677",
+      "name": "Tkt.ge ტექსტით ძებნა",
+      "description": "",
+      "domain": "tkt.ge",
+      "file": "templates/tkt.ge/text-search.json",
+      "updatedAt": 1779698184087
+    },
+    {
+      "id": "5b0c6a2e-7d3f-4c1e-9a41-3f2d6b8e0a11",
+      "name": "Zoommer ძებნა",
+      "description": "zoommer.ge product search through the site's own JSON endpoint (/api/proxy/v1/Products/search), up to 100 products per run. Variables: q = search text (required). Optional filters, applied to what the shop returns: brand = brand name; include = phrases the product name must contain, comma-separated; exclude = phrases it must not contain, comma-separated (e.g. \"case, glass\"); minPrice / maxPrice = price range in GEL. Case, spaces and dashes are ignored when comparing.",
+      "domain": "zoommer.ge",
+      "file": "templates/zoommer.ge/search.json",
+      "updatedAt": 1797249600000
+    }
+  ]
+}

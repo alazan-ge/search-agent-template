@@ -1,0 +1,69 @@
+{
+  "id": "c47a9d15-6e2b-4f83-8d1a-9b5c3e7f4a33",
+  "name": "Elit Electronics ძებნა",
+  "description": "ee.ge search page (/search/<text>); results are read from the page's __NEXT_DATA__ block, first page only (24 products). The site's search is loose: for a product it does not carry it returns similar ones, so set include to keep only real matches. Variables: q = search text (required). Optional filters, applied to what the shop returns: brand = brand name; include = phrases the product name must contain, comma-separated; exclude = phrases it must not contain, comma-separated (e.g. \"case, glass\"); minPrice / maxPrice = price range in GEL. Case, spaces and dashes are ignored when comparing.",
+  "domain": "ee.ge",
+  "curlTemplate": "curl 'https://ee.ge/search/{{q | urlEncode}}' \\\n  -H 'accept: text/html' \\\n  -H 'accept-language: ka' \\\n  -H 'user-agent: Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36'",
+  "resourceType": "JSON",
+  "selectors": {
+    "jsTransform": "function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[\\s\\-_.\\/]+/g, ''); }\nfunction phrases(s) { return String(s == null ? '' : s).split(',').map(norm).filter(Boolean); }\nfunction num(s) { var n = parseFloat(String(s == null ? '' : s).replace(/[^\\d.]/g, '')); return isNaN(n) ? null : n; }\nvar wantBrand = norm(vars.brand), mustHave = phrases(vars.include), mustNot = phrases(vars.exclude);\nvar minPrice = num(vars.minPrice), maxPrice = num(vars.maxPrice);\nfunction keep(p) {\n  var name = norm(p.name), i;\n  if (wantBrand) {\n    var brand = norm(p.brandName);\n    if ((brand || name).indexOf(wantBrand) < 0) return false;\n  }\n  for (i = 0; i < mustHave.length; i++) if (name.indexOf(mustHave[i]) < 0) return false;\n  for (i = 0; i < mustNot.length; i++) if (name.indexOf(mustNot[i]) >= 0) return false;\n  var price = num(p.price);\n  if (minPrice != null && (price == null || price < minPrice)) return false;\n  if (maxPrice != null && price != null && price > maxPrice) return false;\n  return true;\n}\nfunction oldPrice(prev, price) {\n  var p = num(prev), c = num(price);\n  return p && (!c || p > c) ? 'ძველი ფასი: ' + p + ' ₾' : '';\n}\nvar m = response.match(/<script id=\"__NEXT_DATA__\"[^>]*>([\\s\\S]*?)<\\/script>/);\nif (!m) throw new Error('ee.ge: no __NEXT_DATA__ block on the search page');\nvar d = JSON.parse(m[1]);\nvar s = d.props && d.props.pageProps && d.props.pageProps.initialSearchData;\nvar list = (s && s.products) || [];\nreturn list.filter(keep).map(function (p) {\n  p.oldPriceText = oldPrice(p.previousPrice, p.price);\n  return p;\n});",
+    "fields": {
+      "externalId": "{{item.id}}",
+      "title": "{{item.name}}",
+      "price": "{{item.price}}",
+      "currency": "GEL",
+      "thumbnailUrl": "{{item.imageUrl}}",
+      "meta": [
+        {
+          "template": "{{item.oldPriceText}}"
+        },
+        {
+          "template": "{{item?.brandName}}"
+        },
+        {
+          "template": "{{item?.parentCategoryName}}"
+        }
+      ]
+    }
+  },
+  "variables": [
+    {
+      "key": "q",
+      "type": "value",
+      "value": ""
+    },
+    {
+      "key": "brand",
+      "type": "value",
+      "value": "",
+      "optional": true
+    },
+    {
+      "key": "include",
+      "type": "value",
+      "value": "",
+      "optional": true
+    },
+    {
+      "key": "exclude",
+      "type": "value",
+      "value": "",
+      "optional": true
+    },
+    {
+      "key": "minPrice",
+      "type": "value",
+      "value": "",
+      "optional": true
+    },
+    {
+      "key": "maxPrice",
+      "type": "value",
+      "value": "",
+      "optional": true
+    }
+  ],
+  "listUrlTemplate": "https://ee.ge/search/{{q | urlEncode}}",
+  "itemUrlTemplate": "https://ee.ge/{{item.route}}",
+  "updatedAt": 1797249600000
+}

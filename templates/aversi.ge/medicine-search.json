@@ -1,0 +1,71 @@
+{
+  "id": "7f7ca95c-0742-4bee-ab90-75925c87d09c",
+  "name": "Aversi.ge — medicine search",
+  "description": "aversi.ge medicine catalog. Single-page HTML scrape — list URL with `kw_ka=<query>`, no pagination wired up (fits on one page for typical searches). Fields verified against .poc/aversi.html.",
+  "domain": "aversi.ge",
+  "curlTemplate": "curl 'https://www.aversi.ge/ka/aversi/act/searchMedicine/?kw_ka={{q}}'",
+  "resourceType": "HTML",
+  "selectors": {
+    "itemContainer": ".products .product",
+    "rawFields": [
+      {
+        "name": "title",
+        "selector": ".product-title"
+      },
+      {
+        "name": "priceText",
+        "selector": ".amount.text-theme-colored"
+      },
+      {
+        "name": "imgSrc",
+        "selector": ".product-thumb img",
+        "attribute": "src"
+      },
+      {
+        "name": "href",
+        "selector": ".product-thumb a",
+        "attribute": "href"
+      },
+      {
+        "name": "country",
+        "selector": ".product-details > a > div:nth-of-type(2) strong"
+      },
+      {
+        "name": "pharmaGroup",
+        "selector": ".product-details > a > div:nth-of-type(3) strong"
+      },
+      {
+        "name": "prescriptionClass",
+        "selector": ".product-details > a > span"
+      }
+    ],
+    "fields": {
+      "externalId": "{{item.href}}",
+      "title": "{{item.title}}",
+      "price": "{{item.priceText}}",
+      "currency": "GEL",
+      "thumbnailUrl": "https://www.aversi.ge{{item.imgSrc}}",
+      "meta": [
+        {
+          "template": "ქვეყანა: {{item.country}}"
+        },
+        {
+          "template": "ჯგუფი: {{item.pharmaGroup}}"
+        },
+        {
+          "template": "{{item.prescriptionClass}}"
+        }
+      ]
+    }
+  },
+  "variables": [
+    {
+      "key": "q",
+      "type": "value",
+      "value": ""
+    }
+  ],
+  "listUrlTemplate": "https://www.aversi.ge/ka/aversi/act/searchMedicine/?kw_ka={{q}}",
+  "itemUrlTemplate": "https://www.aversi.ge{{item.href}}",
+  "updatedAt": 1779698184087
+}

@@ -1,0 +1,66 @@
+{
+  "id": "f1d26b83-9c4e-4a57-a2f6-7e8b1d5c6b44",
+  "name": "Megatechnica ძებნა",
+  "description": "megatechnica.ge search page (/ka/all?title=<text>), plain HTML read with a script: name, price, old price, picture, category. The shop has no separate brand field, so brand is looked for in the product name. Variables: q = search text (required). Optional filters, applied to what the shop returns: brand = brand name; include = phrases the product name must contain, comma-separated; exclude = phrases it must not contain, comma-separated (e.g. \"case, glass\"); minPrice / maxPrice = price range in GEL. Case, spaces and dashes are ignored when comparing.",
+  "domain": "megatechnica.ge",
+  "curlTemplate": "curl 'https://www.megatechnica.ge/ka/all?title={{q | urlEncode}}' \\\n  -H 'accept: text/html' \\\n  -H 'accept-language: ka' \\\n  -H 'user-agent: Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36'",
+  "resourceType": "JSON",
+  "selectors": {
+    "jsTransform": "function norm(s) { return String(s == null ? '' : s).toLowerCase().replace(/[\\s\\-_.\\/]+/g, ''); }\nfunction phrases(s) { return String(s == null ? '' : s).split(',').map(norm).filter(Boolean); }\nfunction num(s) { var n = parseFloat(String(s == null ? '' : s).replace(/[^\\d.]/g, '')); return isNaN(n) ? null : n; }\nvar wantBrand = norm(vars.brand), mustHave = phrases(vars.include), mustNot = phrases(vars.exclude);\nvar minPrice = num(vars.minPrice), maxPrice = num(vars.maxPrice);\nfunction keep(p) {\n  var name = norm(p.name), i;\n  if (wantBrand) {\n    var brand = norm(p.brandName);\n    if ((brand || name).indexOf(wantBrand) < 0) return false;\n  }\n  for (i = 0; i < mustHave.length; i++) if (name.indexOf(mustHave[i]) < 0) return false;\n  for (i = 0; i < mustNot.length; i++) if (name.indexOf(mustNot[i]) >= 0) return false;\n  var price = num(p.price);\n  if (minPrice != null && (price == null || price < minPrice)) return false;\n  if (maxPrice != null && price != null && price > maxPrice) return false;\n  return true;\n}\nfunction oldPrice(prev, price) {\n  var p = num(prev), c = num(price);\n  return p && (!c || p > c) ? 'ძველი ფასი: ' + p + ' ₾' : '';\n}\nfunction text(s) {\n  return String(s || '').replace(/&quot;/g, '\"').replace(/&#0?39;/g, \"'\").replace(/&amp;/g, '&').replace(/\\s+/g, ' ').trim();\n}\nvar start = response.indexOf('<div class=\"products\">');\nif (start < 0) throw new Error('megatechnica.ge: no product list on the search page');\nvar body = response.slice(start);\nvar end = body.indexOf('<footer');\nif (end > 0) body = body.slice(0, end);\nvar cards = body.split(/<li[\\s>]/).slice(1);\nvar out = [], seen = 0;\ncards.forEach(function (h) {\n  var link = h.match(/<a class=\"link\" href=\"([^\"]+)\"[^>]*>([\\s\\S]*?)<\\/a>/);\n  if (!link) return;\n  seen++;\n  var href = link[1], name = text(link[2]);\n  var price = ((h.match(/class=\"price\">\\s*([\\d.,\\s]+?)\\s*</) || [])[1] || '').replace(/[\\s,]/g, '');\n  var prev = ((h.match(/class=\"prev_price\">\\s*([\\d.,\\s]+?)\\s*</) || [])[1] || '').replace(/[\\s,]/g, '');\n  var img = (h.match(/background-image:\\s*url\\(['\"]?([^'\")]+)/) || [])[1] || '';\n  if (img.charAt(0) === '/') img = 'https://www.megatechnica.ge' + img;\n  // The shop writes the category in front of the product name.\n  var category = (name.match(/^[^A-Za-z0-9]+/) || [''])[0].trim();\n  var item = {\n    id: (href.match(/\\/product\\/(\\d+)/) || [])[1] || href,\n    name: name,\n    url: href,\n    price: price,\n    oldPriceText: oldPrice(prev, price),\n    imageUrl: img,\n    category: category\n  };\n  if (keep(item)) out.push(item);\n});\nif (cards.length > 0 && seen === 0) {\n  throw new Error('megatechnica.ge: the search page layout changed, no product could be read');\n}\nreturn out;",
+    "fields": {
+      "externalId": "{{item.id}}",
+      "title": "{{item.name}}",
+      "price": "{{item.price}}",
+      "currency": "GEL",
+      "thumbnailUrl": "{{item.imageUrl}}",
+      "meta": [
+        {
+          "template": "{{item.oldPriceText}}"
+        },
+        {
+          "template": "{{item?.category}}"
+        }
+      ]
+    }
+  },
+  "variables": [
+    {
+      "key": "q",
+      "type": "value",
+      "value": ""
+    },
+    {
+      "key": "brand",
+      "type": "value",
+      "value": "",
+      "optional": true
+    },
+    {
+      "key": "include",
+      "type": "value",
+      "value": "",
+      "optional": true
+    },
+    {
+      "key": "exclude",
+      "type": "value",
+      "value": "",
+      "optional": true
+    },
+    {
+      "key": "minPrice",
+      "type": "value",
+      "value": "",
+      "optional": true
+    },
+    {
+      "key": "maxPrice",
+      "type": "value",
+      "value": "",
+      "optional": true
+    }
+  ],
+  "listUrlTemplate": "https://www.megatechnica.ge/ka/all?title={{q | urlEncode}}",
+  "itemUrlTemplate": "{{item.url}}",
+  "updatedAt": 1797249600000
+}

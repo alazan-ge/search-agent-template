@@ -1,0 +1,52 @@
+{
+  "id": "e616dc44-023a-46d8-b27b-12858b0a83d5",
+  "name": "Pharmadepot.ge — medicine search",
+  "description": "pharmadepot.ge product search via the gepha cloud API (same backend that powers gpc.ge, just a different tenant). POST /ka/web/medicaments/search with `{\"input_text\":\"<query>\"}`. The bearer token in the Authorization header is a guest device JWT (`user_type=GUEST`, no expiry claim) — should be valid indefinitely; if requests start returning 401, paste a fresh curl from the site to refresh it. JS transform walks the response for `search_result`, attaches a `detailUrl` from the matching `quissly_result` entry when present, and falls back to a `?product=<id>` search-page deep-link.",
+  "domain": "pharmadepot.ge",
+  "curlTemplate": "curl 'https://pharma-api.cloud.gepha.com/ka/web/medicaments/search' \\\n  -H 'content-type: application/json' \\\n--data-raw '{\"input_text\":\"{{q}}\", \"medicament_category_id\": \"{{category}}\"}'",
+  "resourceType": "JSON",
+  "selectors": {
+    "fields": {
+      "externalId": "{{item.id}}",
+      "title": "{{item.full_name}}",
+      "price": "{{item.price}}",
+      "currency": "GEL",
+      "thumbnailUrl": "{{item.image_url}}",
+      "meta": [
+        {
+          "template": "მწარმოებელი: {{item.medicament_characteristic.manufacturer}}"
+        },
+        {
+          "template": "ქვეყანა: {{item.medicament_characteristic.manufacturer_country_name}}"
+        },
+        {
+          "template": "ფორმა: {{item.medicament_characteristic.shape}} · {{item.medicament_characteristic.dose}}"
+        },
+        {
+          "template": "ფასდაკლება: {{item.discount_percent}}%"
+        }
+      ]
+    },
+    "itemArrayPath": "data.search_result"
+  },
+  "variables": [
+    {
+      "key": "q",
+      "type": "value",
+      "value": "",
+      "optional": true
+    },
+    {
+      "key": "category",
+      "type": "value",
+      "value": "",
+      "optional": true,
+      "options": {
+        "111843": "მედიკამენტები"
+      }
+    }
+  ],
+  "listUrlTemplate": "https://pharmadepot.ge/ka/search/medication?keyword={{q}}&category={{category}}",
+  "itemUrlTemplate": "{{item.detailUrl}}",
+  "updatedAt": 1779698184087
+}

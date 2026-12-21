@@ -1,0 +1,39 @@
+{
+  "id": "d1168e9a-164a-4aef-8b1b-b495bef6b83c",
+  "name": "Biletebi.ge ტექსტით ძებნა",
+  "description": "ტექსტით ძებნა",
+  "domain": "biletebi.ge",
+  "curlTemplate": "curl 'https://biletebi.ge/search-event?keyword={{searchQuery}}'",
+  "resourceType": "JSON",
+  "selectors": {
+    "fields": {
+      "externalId": "{{item.id}}",
+      "title": "{{item.title}}",
+      "meta": [
+        {
+          "template": "{{item.startsAt}} - {{item.endsAt}}"
+        },
+        {
+          "template": "{{item.minPrice}}-{{item.maxPrice}} ₾"
+        },
+        {
+          "template": "{{item.location}}"
+        }
+      ],
+      "price": "{{item.minPrice}}",
+      "thumbnailUrl": "{{item.thumbnailImageUrl}}",
+      "currency": "₾"
+    },
+    "jsTransform": "// JS Transform for biletebi.ge — extracts event data from Next.js RSC payload\n// Available: response (raw HTML text), vars, listUrl, curl\n\nconst items = [];\n\n// Collect all self.__next_f.push([1, \"...\"]) string fragments\nconst pushRegex = /self\\.__next_f\\.push\\(\\[1,\"((?:[^\"\\\\]|\\\\.)*)\"\\]\\)/g;\nlet match;\n\nwhile ((match = pushRegex.exec(response)) !== null) {\n  const raw = match[1];\n  if (raw.indexOf('listings') === -1) continue;\n\n  // The captured group contains literal backslash-escaped sequences: \\\" \\n \\\\\n  const unescaped = raw.replace(/\\\\\"/g, '\"').replace(/\\\\n/g, '\\n').replace(/\\\\\\\\/g, '\\\\');\n\n  // Find \"data\":{...} in the RSC payload\n  const dataStart = unescaped.indexOf('\"data\":{');\n  if (dataStart === -1) continue;\n\n  const braceStart = unescaped.indexOf('{', dataStart + 6);\n  let depth = 0;\n  let braceEnd = -1;\n  for (let i = braceStart; i < unescaped.length; i++) {\n    if (unescaped[i] === '{') depth++;\n    else if (unescaped[i] === '}') {\n      depth--;\n      if (depth === 0) { braceEnd = i; break; }\n    }\n  }\n  if (braceEnd === -1) continue;\n\n  try {\n    const data = JSON.parse(unescaped.substring(braceStart, braceEnd + 1));\n\n    for (const category of Object.keys(data)) {\n      const section = data[category];\n      if (!section || !Array.isArray(section.listings)) continue;\n\n      for (const event of section.listings) {\n        items.push({\n          id: event.id,\n          slug: event.slug,\n          title: event.title,\n          category: event.mainCategorySlug,\n          location: event.locationTitle,\n          type: event.type,\n          thumbnailImageUrl: event.thumbnailImageUrl,\n          startsAt: new Date(event.startsAt).toLocaleDateString('ka-GE', { day: 'numeric', month: 'short', year: 'numeric' }),\n          endsAt: new Date(event.endsAt).toLocaleDateString('ka-GE', { day: 'numeric', month: 'short', year: 'numeric' }),\n          minPrice: event.minPrice,\n          maxPrice: event.maxPrice,\n          isSoldOut: event.isSoldOut,\n          hasOffer: event.hasOffer,\n          isPremiere: event.isPremiere,\n          hasLoan: event.hasLoan,\n          url: 'https://biletebi.ge/' + event.mainCategorySlug + '/' + event.slug,\n        });\n      }\n    }\n\n    break;\n  } catch (e) {\n    // try next chunk\n  }\n}\n\nreturn items;"
+  },
+  "variables": [
+    {
+      "key": "searchQuery",
+      "type": "value",
+      "value": ""
+    }
+  ],
+  "listUrlTemplate": "https://biletebi.ge/search-event?keyword={{searchQuery}}",
+  "itemUrlTemplate": "{{item.url}}",
+  "updatedAt": 1779698184087
+}
